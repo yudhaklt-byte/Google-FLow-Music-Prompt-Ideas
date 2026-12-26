@@ -1,0 +1,2816 @@
+﻿<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Google Flow Music — Prompt Builder</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0b0f1a;
+      --glass: rgba(255, 255, 255, 0.08);
+      --glass-soft: rgba(255, 255, 255, 0.045);
+      --glass-hover: rgba(255, 255, 255, 0.14);
+      --glass-border: rgba(255, 255, 255, 0.18);
+      --glass-border-soft: rgba(255, 255, 255, 0.12);
+      --glass-highlight: rgba(255, 255, 255, 0.22);
+      --input-bg: rgba(0, 0, 0, 0.25);
+      --input-bg-focus: rgba(0, 0, 0, 0.18);
+      --text: rgba(255, 255, 255, 0.96);
+      --text-secondary: rgba(255, 255, 255, 0.72);
+      --text-muted: rgba(255, 255, 255, 0.5);
+      --accent-grad: linear-gradient(135deg, #8b5cf6, #3b82f6);
+      --accent-focus: #a78bfa;
+      --accent-sky: #7dd3fc;
+      --accent-glow: 0 4px 18px rgba(139, 92, 246, 0.42);
+      --radius: 20px;
+      --radius-sm: 12px;
+      --radius-pill: 999px;
+      --font: "Segoe UI Variable", "Segoe UI", Inter, system-ui, -apple-system, sans-serif;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    @keyframes blobFloat1 {
+      0%, 100% {
+        transform: translate3d(0, 0, 0) scale(1);
+      }
+      33% {
+        transform: translate3d(8vw, 6vh, 0) scale(1.12);
+      }
+      66% {
+        transform: translate3d(-5vw, 10vh, 0) scale(0.94);
+      }
+    }
+
+    @keyframes blobFloat2 {
+      0%, 100% {
+        transform: translate3d(0, 0, 0) scale(1);
+      }
+      35% {
+        transform: translate3d(-9vw, -6vh, 0) scale(1.15);
+      }
+      70% {
+        transform: translate3d(6vw, -9vh, 0) scale(0.92);
+      }
+    }
+
+    @keyframes blobFloat3 {
+      0%, 100% {
+        transform: translate3d(0, 0, 0) scale(1);
+      }
+      40% {
+        transform: translate3d(7vw, -8vh, 0) scale(1.18);
+      }
+      75% {
+        transform: translate3d(-8vw, 5vh, 0) scale(0.9);
+      }
+    }
+
+    @keyframes panelFadeUp {
+      from {
+        opacity: 0;
+        transform: translate3d(0, 18px, 0);
+      }
+      to {
+        opacity: 1;
+        transform: translate3d(0, 0, 0);
+      }
+    }
+
+    html {
+      min-height: 100%;
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(ellipse 80% 60% at 15% 15%, rgba(139, 92, 246, 0.34), transparent 62%),
+        radial-gradient(ellipse 75% 60% at 85% 20%, rgba(56, 189, 248, 0.28), transparent 60%),
+        radial-gradient(ellipse 70% 55% at 75% 85%, rgba(236, 72, 153, 0.24), transparent 62%),
+        radial-gradient(ellipse 75% 60% at 20% 85%, rgba(20, 184, 166, 0.26), transparent 62%),
+        linear-gradient(145deg, #0b0f1a 0%, #0f1629 45%, #120f24 100%);
+      background-attachment: fixed;
+      background-size: cover;
+      overflow-x: clip;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      background: transparent;
+      color: var(--text);
+      font-family: var(--font);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      position: relative;
+      overflow-x: clip;
+    }
+
+    /* 3 Animated Blurred Light Blobs (Windows 11 Bloom feel) */
+    html::before,
+    body::before,
+    body::after {
+      content: "";
+      position: fixed;
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 0;
+      will-change: transform;
+    }
+
+    /* Blob 1: Purple / Violet */
+    html::before {
+      width: 560px;
+      height: 560px;
+      top: -120px;
+      left: -100px;
+      background: radial-gradient(circle, rgba(139, 92, 246, 0.58) 0%, rgba(99, 102, 241, 0.25) 45%, transparent 72%);
+      filter: blur(95px);
+      animation: blobFloat1 20s ease-in-out infinite;
+    }
+
+    /* Blob 2: Blue / Teal */
+    body::before {
+      width: 600px;
+      height: 600px;
+      bottom: -160px;
+      right: -120px;
+      background: radial-gradient(circle, rgba(56, 189, 248, 0.5) 0%, rgba(20, 184, 166, 0.3) 45%, transparent 72%);
+      filter: blur(105px);
+      animation: blobFloat2 20s ease-in-out infinite;
+    }
+
+    /* Blob 3: Pink / Magenta glow */
+    body::after {
+      width: 500px;
+      height: 500px;
+      top: 32%;
+      left: 38%;
+      background: radial-gradient(circle, rgba(236, 72, 153, 0.42) 0%, rgba(167, 139, 250, 0.22) 45%, transparent 72%);
+      filter: blur(100px);
+      animation: blobFloat3 20s ease-in-out infinite;
+    }
+
+    /* Thin transparent scrollbars */
+    * {
+      scrollbar-width: thin;
+      scrollbar-color: rgba(255, 255, 255, 0.2) transparent;
+    }
+    *::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    *::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    *::-webkit-scrollbar-thumb {
+      background-color: rgba(255, 255, 255, 0.2);
+      border-radius: 999px;
+    }
+    *::-webkit-scrollbar-thumb:hover {
+      background-color: rgba(255, 255, 255, 0.34);
+    }
+
+    .app-shell {
+      position: relative;
+      z-index: 1;
+      max-width: 1380px;
+      margin: 0 auto;
+      padding: 24px 24px 56px;
+    }
+
+    /* Header */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 22px;
+      flex-wrap: wrap;
+      animation: panelFadeUp 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .brand-icon {
+      width: 46px;
+      height: 46px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, rgba(139, 92, 246, 0.38), rgba(59, 130, 246, 0.38));
+      backdrop-filter: blur(18px) saturate(160%);
+      -webkit-backdrop-filter: blur(18px) saturate(160%);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+      display: grid;
+      place-items: center;
+      font-size: 22px;
+      transition: all 0.2s ease;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+      line-height: 1.2;
+      background: linear-gradient(90deg, #ffffff 0%, #e0e7ff 65%, #bae6fd 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .brand-sub {
+      margin: 2px 0 0;
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    /* Two-column layout */
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+      gap: 20px;
+      align-items: start;
+    }
+
+    /* Acrylic Glass Panels */
+    .panel {
+      background: var(--glass);
+      backdrop-filter: blur(24px) saturate(160%);
+      -webkit-backdrop-filter: blur(24px) saturate(160%);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius);
+      padding: 24px;
+      box-shadow:
+        0 8px 32px rgba(0, 0, 0, 0.35),
+        inset 0 1px 0 var(--glass-highlight);
+      transition: all 0.2s ease;
+      animation: panelFadeUp 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .right-column {
+      position: sticky;
+      top: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .right-column .panel:nth-child(1) {
+      animation-delay: 0.08s;
+    }
+
+    .right-column .panel:nth-child(2) {
+      animation-delay: 0.14s;
+    }
+
+    .left-column {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    /* Mode Segmented Switch (Windows 11 Glass Pill) */
+    .mode-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding-bottom: 18px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .segmented {
+      display: inline-flex;
+      background: rgba(0, 0, 0, 0.24);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: var(--radius-pill);
+      padding: 4px;
+      gap: 4px;
+      box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.28);
+    }
+
+    .segmented-btn {
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-secondary);
+      font: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 7px 20px;
+      border-radius: var(--radius-pill);
+      cursor: pointer;
+      transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .segmented-btn:hover:not(.active) {
+      color: #ffffff;
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .segmented-btn.active {
+      background: var(--accent-grad);
+      color: #ffffff;
+      border-color: rgba(255, 255, 255, 0.2);
+      box-shadow: 0 4px 14px rgba(139, 92, 246, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+    }
+
+    /* Preset Strip */
+    .preset-section {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .preset-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .preset-btn {
+      background: rgba(255, 255, 255, 0.07);
+      color: rgba(255, 255, 255, 0.9);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: var(--radius-pill);
+      padding: 7px 14px;
+      font: inherit;
+      font-size: 12.5px;
+      font-weight: 500;
+      cursor: pointer;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+      transition: all 0.2s ease;
+    }
+
+    .preset-btn:hover {
+      background: rgba(255, 255, 255, 0.15);
+      border-color: rgba(255, 255, 255, 0.28);
+      color: #ffffff;
+      transform: translateY(-1px);
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+    }
+
+    .preset-btn:active {
+      transform: scale(0.97);
+    }
+
+    /* Form sections (nested glass layer) */
+    .section {
+      background: var(--glass-soft);
+      border: 1px solid var(--glass-border-soft);
+      border-radius: 16px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1);
+      transition: all 0.2s ease;
+    }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .section-label,
+    label.field-label {
+      display: inline-block;
+      font-size: 13px;
+      font-weight: 600;
+      color: rgba(255, 255, 255, 0.85);
+      letter-spacing: -0.01em;
+      margin-bottom: 2px;
+    }
+
+    .field-hint {
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    /* Inputs, Textarea, Select */
+    input[type="text"],
+    textarea,
+    select {
+      width: 100%;
+      background: var(--input-bg);
+      color: var(--text);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: var(--radius-sm);
+      padding: 11px 14px;
+      font: inherit;
+      font-size: 14px;
+      outline: none;
+      box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.25);
+      transition: all 0.2s ease;
+    }
+
+    select option {
+      background-color: #131a2b;
+      color: #f8fafc;
+    }
+
+    input[type="text"]::placeholder,
+    textarea::placeholder {
+      color: rgba(255, 255, 255, 0.45);
+    }
+
+    input[type="text"]:hover:not(:disabled),
+    textarea:hover:not(:disabled),
+    select:hover:not(:disabled) {
+      border-color: rgba(255, 255, 255, 0.22);
+      background: rgba(0, 0, 0, 0.2);
+    }
+
+    input[type="text"]:focus,
+    textarea:focus,
+    select:focus {
+      border-color: var(--accent-focus);
+      background: var(--input-bg-focus);
+      box-shadow: 0 0 0 3px rgba(167, 139, 250, 0.25), 0 0 18px rgba(125, 211, 252, 0.12);
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 120px;
+    }
+
+    textarea:disabled,
+    input:disabled,
+    button:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+      transform: none !important;
+    }
+
+    .lyrics-textarea {
+      min-height: 195px;
+      font-family: var(--font);
+      line-height: 1.65;
+    }
+
+    .simple-textarea {
+      min-height: 185px;
+      font-size: 15px;
+      line-height: 1.65;
+    }
+
+    /* Windows 11 Toggle Switch */
+    .switch-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: rgba(255, 255, 255, 0.85);
+      cursor: pointer;
+      user-select: none;
+      transition: all 0.2s ease;
+    }
+
+    .switch-label input {
+      position: absolute;
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .switch-track {
+      position: relative;
+      width: 44px;
+      height: 24px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.35);
+      transition: all 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .switch-thumb {
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.82);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+      transition: all 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .switch-label:hover .switch-track {
+      background: rgba(255, 255, 255, 0.14);
+      border-color: rgba(255, 255, 255, 0.34);
+    }
+
+    .switch-label input:checked + .switch-track {
+      background: var(--accent-grad);
+      border-color: transparent;
+      box-shadow: 0 0 14px rgba(139, 92, 246, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+    }
+
+    .switch-label input:checked + .switch-track .switch-thumb {
+      transform: translateX(20px);
+      background: #ffffff;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+    }
+
+    .switch-label input:focus-visible + .switch-track {
+      box-shadow: 0 0 0 3px rgba(167, 139, 250, 0.35);
+    }
+
+    /* Chips */
+    .chip-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .chip {
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.07);
+      color: rgba(255, 255, 255, 0.82);
+      border-radius: 999px;
+      padding: 7px 14px;
+      font: inherit;
+      font-size: 12.5px;
+      font-weight: 500;
+      cursor: pointer;
+      user-select: none;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1);
+      transition: all 0.2s ease;
+    }
+
+    .chip:hover:not(:disabled) {
+      transform: translateY(-1px);
+      border-color: rgba(255, 255, 255, 0.28);
+      color: #ffffff;
+      background: rgba(255, 255, 255, 0.14);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+    }
+
+    .chip.selected {
+      background: var(--accent-grad);
+      color: #ffffff;
+      border-color: transparent;
+      font-weight: 600;
+      box-shadow: 0 4px 16px rgba(139, 92, 246, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+    }
+
+    .chip.selected:hover:not(:disabled) {
+      background: linear-gradient(135deg, #9d71fa, #4f90fa);
+      color: #ffffff;
+      filter: brightness(1.06);
+      box-shadow: 0 6px 20px rgba(99, 102, 241, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+    }
+
+    .struct-chip {
+      font-family: var(--mono);
+      font-size: 11.5px;
+      padding: 6px 12px;
+      border-radius: 999px;
+    }
+
+    /* Style Tree */
+    .style-tree {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    details.tree-branch {
+      border-radius: 12px;
+      background: rgba(0, 0, 0, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      overflow: hidden;
+      transition: all 0.2s ease;
+    }
+
+    details.tree-branch[open] {
+      border-color: rgba(255, 255, 255, 0.15);
+    }
+
+    details.tree-branch summary {
+      list-style: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 14px;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: rgba(255, 255, 255, 0.6);
+      user-select: none;
+      transition: all 0.2s ease;
+    }
+
+    details.tree-branch summary::-webkit-details-marker {
+      display: none;
+    }
+
+    details.tree-branch summary:hover {
+      background: rgba(255, 255, 255, 0.06);
+      color: rgba(255, 255, 255, 0.88);
+    }
+
+    .tree-summary-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .tree-caret {
+      display: inline-block;
+      font-size: 9px;
+      color: rgba(255, 255, 255, 0.45);
+      transition: all 0.2s ease;
+    }
+
+    details.tree-branch[open] .tree-caret {
+      transform: rotate(90deg);
+      color: var(--accent-sky);
+    }
+
+    .tree-count {
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0;
+      color: rgba(255, 255, 255, 0.6);
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 999px;
+      padding: 1px 8px;
+      min-width: 24px;
+      text-align: center;
+      transition: all 0.2s ease;
+    }
+
+    .tree-count.has-selected {
+      background: var(--accent-grad);
+      color: #ffffff;
+      border-color: transparent;
+      box-shadow: 0 2px 10px rgba(139, 92, 246, 0.4);
+    }
+
+    .tree-children {
+      position: relative;
+      padding: 4px 14px 14px 28px;
+      border-top: 1px solid rgba(255, 255, 255, 0.07);
+    }
+
+    .tree-children::before {
+      content: "";
+      position: absolute;
+      left: 16px;
+      top: 0;
+      bottom: 20px;
+      width: 1px;
+      background: rgba(255, 255, 255, 0.16);
+    }
+
+    .tree-children .chip-group {
+      position: relative;
+      padding-top: 10px;
+    }
+
+    .tree-children .chip-group::before {
+      content: "";
+      position: absolute;
+      left: -12px;
+      top: 25px;
+      width: 10px;
+      height: 1px;
+      background: rgba(255, 255, 255, 0.16);
+    }
+
+    /* Advanced Options Accordion */
+    details.advanced-box {
+      background: var(--glass-soft);
+      border: 1px solid var(--glass-border-soft);
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1);
+      transition: all 0.2s ease;
+    }
+
+    details.advanced-box > summary {
+      list-style: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 15px 18px;
+      font-size: 13px;
+      font-weight: 600;
+      color: rgba(255, 255, 255, 0.9);
+      user-select: none;
+      transition: all 0.2s ease;
+    }
+
+    details.advanced-box > summary::-webkit-details-marker {
+      display: none;
+    }
+
+    details.advanced-box > summary:hover {
+      background: rgba(255, 255, 255, 0.07);
+    }
+
+    details.advanced-box[open] > summary .adv-caret {
+      transform: rotate(90deg);
+      color: var(--accent-sky);
+    }
+
+    .adv-caret {
+      display: inline-block;
+      font-size: 11px;
+      color: var(--text-secondary);
+      transition: all 0.2s ease;
+      margin-right: 6px;
+    }
+
+    .advanced-body {
+      padding: 8px 18px 18px;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .adv-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .key-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .bpm-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .bpm-value-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .bpm-badge {
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 600;
+      color: #ffffff;
+      background: rgba(0, 0, 0, 0.28);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 999px;
+      padding: 2px 10px;
+      transition: all 0.2s ease;
+    }
+
+    .mini-btn {
+      background: rgba(255, 255, 255, 0.07);
+      color: rgba(255, 255, 255, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 999px;
+      padding: 3px 10px;
+      font: inherit;
+      font-size: 11px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .mini-btn:hover {
+      color: #ffffff;
+      border-color: rgba(255, 255, 255, 0.28);
+      background: rgba(255, 255, 255, 0.16);
+    }
+
+    /* BPM Slider Glass Track & White/Purple Thumb */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      outline: none;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    input[type="range"]::-webkit-slider-runnable-track {
+      height: 6px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, rgba(139, 92, 246, 0.45), rgba(59, 130, 246, 0.45));
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 20px;
+      height: 20px;
+      margin-top: -7px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 3px solid #8b5cf6;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.4), 0 0 12px rgba(139, 92, 246, 0.55);
+      transition: all 0.2s ease;
+    }
+
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.12);
+      border-color: #7dd3fc;
+      box-shadow: 0 2px 12px rgba(0, 0, 0, 0.45), 0 0 16px rgba(125, 211, 252, 0.65);
+    }
+
+    input[type="range"]::-moz-range-track {
+      height: 6px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, rgba(139, 92, 246, 0.45), rgba(59, 130, 246, 0.45));
+      border: none;
+    }
+
+    input[type="range"]::-moz-range-thumb {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 3px solid #8b5cf6;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.4), 0 0 12px rgba(139, 92, 246, 0.55);
+      transition: all 0.2s ease;
+    }
+
+    input[type="range"]:focus-visible {
+      box-shadow: 0 0 0 3px rgba(167, 139, 250, 0.28);
+    }
+
+    .range-ticks {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--text-muted);
+      font-family: var(--mono);
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border-radius: var(--radius-sm);
+      font: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 11px 16px;
+      cursor: pointer;
+      text-decoration: none;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(14px) saturate(150%);
+      -webkit-backdrop-filter: blur(14px) saturate(150%);
+      color: #ffffff;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+      transition: all 0.2s ease;
+    }
+
+    .btn:hover:not(:disabled) {
+      background: rgba(255, 255, 255, 0.16);
+      border-color: rgba(255, 255, 255, 0.28);
+      transform: translateY(-1px);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.26), inset 0 1px 0 rgba(255, 255, 255, 0.24);
+    }
+
+    .btn:active:not(:disabled) {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      width: 100%;
+      background: var(--accent-grad);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      padding: 15px 20px;
+      font-size: 14.5px;
+      font-weight: 700;
+      border-radius: 14px;
+      box-shadow:
+        0 8px 28px rgba(139, 92, 246, 0.45),
+        inset 0 1px 0 rgba(255, 255, 255, 0.3);
+      transition: all 0.2s ease;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--accent-grad);
+      border-color: rgba(255, 255, 255, 0.32);
+      transform: scale(1.01);
+      filter: brightness(1.12);
+      box-shadow:
+        0 12px 34px rgba(99, 102, 241, 0.58),
+        inset 0 1px 0 rgba(255, 255, 255, 0.36);
+    }
+
+    .btn-primary:active:not(:disabled) {
+      transform: scale(0.98);
+      filter: brightness(0.98);
+    }
+
+    .btn-primary.copied {
+      background: linear-gradient(135deg, #10b981, #3b82f6);
+      box-shadow:
+        0 8px 28px rgba(16, 185, 129, 0.42),
+        inset 0 1px 0 rgba(255, 255, 255, 0.3);
+    }
+
+    .btn-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .btn-danger-ghost {
+      background: rgba(255, 255, 255, 0.06);
+      color: rgba(255, 255, 255, 0.85);
+      border-color: rgba(255, 255, 255, 0.16);
+      font-size: 12.5px;
+      padding: 8px 14px;
+      border-radius: 999px;
+    }
+
+    .btn-danger-ghost:hover:not(:disabled) {
+      color: #fecaca;
+      border-color: rgba(248, 113, 113, 0.48);
+      background: rgba(239, 68, 68, 0.2);
+    }
+
+    .btn-flow {
+      width: 100%;
+      background: rgba(255, 255, 255, 0.07);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 12px;
+    }
+
+    .btn-flow:hover:not(:disabled) {
+      background: rgba(255, 255, 255, 0.15);
+      border-color: rgba(125, 211, 252, 0.45);
+      box-shadow: 0 6px 22px rgba(56, 189, 248, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.24);
+    }
+
+    /* Right column Preview Card */
+    .preview-card {
+      background: rgba(0, 0, 0, 0.22);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 14px;
+      padding: 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1);
+      transition: all 0.2s ease;
+    }
+
+    .preview-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .preview-title {
+      margin: 0;
+      font-size: 15.5px;
+      font-weight: 700;
+      color: #ffffff;
+      word-break: break-word;
+    }
+
+    .preview-meta {
+      margin: 3px 0 0;
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: rgba(255, 255, 255, 0.85);
+      white-space: nowrap;
+      transition: all 0.2s ease;
+    }
+
+    .badge.highlight {
+      background: var(--accent-grad);
+      color: #ffffff;
+      border-color: transparent;
+      box-shadow: 0 2px 12px rgba(139, 92, 246, 0.4);
+    }
+
+    .preview-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .prompt-output {
+      min-height: 225px;
+      font-family: var(--mono);
+      font-size: 12.5px;
+      line-height: 1.68;
+      color: rgba(255, 255, 255, 0.94);
+      background: rgba(0, 0, 0, 0.26);
+    }
+
+    .prompt-stats {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .char-count {
+      font-family: var(--mono);
+      color: var(--accent-sky);
+      font-weight: 700;
+    }
+
+    /* History */
+    .history-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-height: 320px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .history-empty {
+      font-size: 12.5px;
+      color: var(--text-muted);
+      text-align: center;
+      padding: 20px 14px;
+      border: 1px dashed rgba(255, 255, 255, 0.18);
+      border-radius: 12px;
+      background: rgba(0, 0, 0, 0.14);
+    }
+
+    .history-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.055);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 14px;
+      padding: 12px 13px;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      transition: all 0.2s ease;
+    }
+
+    .history-item:hover {
+      border-color: rgba(167, 139, 250, 0.42);
+      background: rgba(255, 255, 255, 0.11);
+      transform: translateY(-1px);
+    }
+
+    .history-load {
+      flex: 1;
+      min-width: 0;
+      background: transparent;
+      border: none;
+      color: inherit;
+      text-align: left;
+      padding: 0;
+      cursor: pointer;
+      font: inherit;
+    }
+
+    .history-title-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 4px;
+      flex-wrap: wrap;
+    }
+
+    .history-title {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #ffffff;
+    }
+
+    .history-time {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .history-snippet {
+      font-size: 11.5px;
+      color: var(--text-secondary);
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      word-break: break-word;
+    }
+
+    .history-del {
+      flex-shrink: 0;
+      background: transparent;
+      border: 1px solid transparent;
+      color: rgba(255, 255, 255, 0.5);
+      border-radius: 999px;
+      width: 28px;
+      height: 28px;
+      cursor: pointer;
+      font-size: 13px;
+      display: grid;
+      place-items: center;
+      transition: all 0.2s ease;
+    }
+
+    .history-del:hover {
+      color: #fecaca;
+      background: rgba(239, 68, 68, 0.25);
+      border-color: rgba(248, 113, 113, 0.45);
+    }
+
+    /* Helpers */
+    .hidden {
+      display: none !important;
+    }
+
+    .divider {
+      height: 1px;
+      background: rgba(255, 255, 255, 0.1);
+    }
+
+    .footer-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding-top: 4px;
+    }
+
+    @media (max-width: 960px) {
+      .layout {
+        grid-template-columns: 1fr;
+      }
+      .right-column {
+        position: static;
+      }
+      .panel {
+        backdrop-filter: blur(24px) saturate(160%);
+        -webkit-backdrop-filter: blur(24px) saturate(160%);
+      }
+    }
+
+    @media (max-width: 560px) {
+      .app-shell {
+        padding: 14px 12px 36px;
+      }
+      .panel {
+        padding: 16px;
+        border-radius: 18px;
+      }
+      .section {
+        padding: 14px;
+      }
+      .brand-title {
+        font-size: 20px;
+      }
+      .adv-grid {
+        grid-template-columns: 1fr;
+      }
+      .btn-row {
+        grid-template-columns: 1fr;
+      }
+      .topbar {
+        margin-bottom: 16px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">🎵</div>
+        <div>
+          <h1 class="brand-title">Flow Music Prompt Builder</h1>
+          <p class="brand-sub">Susun prompt musik bahasa Inggris untuk Google Flow Music</p>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <button type="button" id="resetBtn" class="btn btn-danger-ghost">↺ Reset</button>
+      </div>
+    </header>
+
+    <main class="layout">
+      <!-- KOLOM KIRI: FORM INPUT -->
+      <section class="panel left-column" aria-label="Form Builder">
+        <div class="mode-bar">
+          <div class="segmented" role="tablist" aria-label="Mode Prompt Builder">
+            <button type="button" id="modeSimpleBtn" class="segmented-btn" role="tab" aria-selected="false">Simple</button>
+            <button type="button" id="modeCustomBtn" class="segmented-btn active" role="tab" aria-selected="true">Custom</button>
+          </div>
+          <span class="field-hint" id="modeHint">Atur detail lagu, lirik, style, &amp; opsi lanjutan</span>
+        </div>
+
+        <!-- SIMPLE MODE -->
+        <div id="simpleModePanel" class="section hidden">
+          <div class="field-group">
+            <label class="field-label" for="simpleIdea">Ide Lagu</label>
+            <textarea
+              id="simpleIdea"
+              class="simple-textarea"
+              placeholder="Contoh: lagu rock Indonesia tahun 90an yang energik tentang perjuangan malam hari dengan solo gitar elektrik emosional, vokal pria serak..."
+            ></textarea>
+            <span class="field-hint">Tulis ide lagu bebas. Prompt final otomatis diperbarui di kolom kanan.</span>
+          </div>
+        </div>
+
+        <!-- CUSTOM MODE -->
+        <div id="customModePanel" class="left-column" style="gap:16px;">
+          <!-- Presets -->
+          <div class="preset-section">
+            <span class="section-label">⚡ Preset Contoh</span>
+            <div class="preset-row" id="presetContainer"></div>
+          </div>
+
+          <!-- Song Title -->
+          <div class="section">
+            <div class="field-group">
+              <label class="field-label" for="songTitle">Song Title</label>
+              <input type="text" id="songTitle" placeholder="Contoh: Api di Ujung Malam" autocomplete="off">
+            </div>
+          </div>
+
+          <!-- Lyrics + Instrumental -->
+          <div class="section">
+            <div class="section-header">
+              <label class="field-label" for="lyricsInput">Lyrics</label>
+              <label class="switch-label" for="instrumentalToggle">
+                <span>Instrumental</span>
+                <input type="checkbox" id="instrumentalToggle">
+                <span class="switch-track"><span class="switch-thumb"></span></span>
+              </label>
+            </div>
+            <textarea
+              id="lyricsInput"
+              class="lyrics-textarea"
+              placeholder="Tulis lirik lagu di sini, atau gunakan tombol struktur di bawah..."
+            ></textarea>
+            <div class="field-group">
+              <span class="field-hint">Insert struktur lirik:</span>
+              <div class="chip-group" id="structureInsertContainer"></div>
+            </div>
+          </div>
+
+          <!-- Styles / Genre Tree -->
+          <div class="section">
+            <div class="field-group">
+              <div class="section-header">
+                <label class="field-label" for="stylesInput">Styles / Genre</label>
+                <button type="button" id="clearStylesBtn" class="mini-btn">Bersihkan</button>
+              </div>
+              <input
+                type="text"
+                id="stylesInput"
+                placeholder="Pilih chip di bawah atau ketik style manual (pisahkan dengan koma)"
+                autocomplete="off"
+              >
+              <span class="field-hint">Chip terpilih otomatis masuk ke kotak Styles. Kamu juga bisa mengetik manual.</span>
+            </div>
+            <div class="style-tree" id="styleTreeContainer"></div>
+          </div>
+
+          <!-- Vocal & Language -->
+          <div class="section">
+            <div class="field-group">
+              <span class="section-label">🎤 Vocal</span>
+              <div class="chip-group" id="vocalContainer"></div>
+            </div>
+            <div class="divider"></div>
+            <div class="field-group">
+              <span class="section-label">🌐 Bahasa Lirik</span>
+              <div class="chip-group" id="languageContainer"></div>
+            </div>
+          </div>
+
+          <!-- Mood / Emotion -->
+          <div class="section">
+            <div class="field-group">
+              <span class="section-label">🎭 Mood / Emotion</span>
+              <div class="chip-group" id="moodContainer"></div>
+            </div>
+          </div>
+
+          <!-- Instruments -->
+          <div class="section">
+            <div class="field-group">
+              <span class="section-label">🎸 Instruments</span>
+              <div class="chip-group" id="instrumentContainer"></div>
+            </div>
+          </div>
+
+          <!-- Advanced Options -->
+          <details class="advanced-box" id="advancedDetails">
+            <summary>
+              <span><span class="adv-caret">▶</span>⚙️ Advanced Options</span>
+              <span class="field-hint" id="advancedSummaryHint">Tempo, Key, Era, Production, Structure, Exclude</span>
+            </summary>
+            <div class="advanced-body">
+              <!-- BPM -->
+              <div class="field-group">
+                <div class="bpm-header">
+                  <label class="field-label" for="bpmSlider">Tempo (BPM)</label>
+                  <div class="bpm-value-wrap">
+                    <span class="bpm-badge" id="bpmDisplay">Tidak diatur</span>
+                    <button type="button" id="clearBpmBtn" class="mini-btn hidden">Hapus</button>
+                  </div>
+                </div>
+                <input type="range" id="bpmSlider" min="60" max="200" value="120">
+                <div class="range-ticks">
+                  <span>60</span>
+                  <span>100</span>
+                  <span>130</span>
+                  <span>160</span>
+                  <span>200</span>
+                </div>
+              </div>
+
+              <!-- Key & Song Structure -->
+              <div class="adv-grid">
+                <div class="field-group">
+                  <label class="field-label" for="keyNoteSelect">Key</label>
+                  <div class="key-row">
+                    <select id="keyNoteSelect" aria-label="Key note">
+                      <option value="">— Note —</option>
+                    </select>
+                    <select id="keyModeSelect" aria-label="Key mode">
+                      <option value="">— Scale —</option>
+                      <option value="Major">Major</option>
+                      <option value="Minor">Minor</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="field-group">
+                  <label class="field-label" for="structureSelect">Song Structure</label>
+                  <select id="structureSelect">
+                    <option value="">— Pilih struktur —</option>
+                    <option value="Verse-Chorus">Verse-Chorus</option>
+                    <option value="Full Band">Full Band</option>
+                    <option value="DJ Drop">DJ Drop</option>
+                    <option value="Ballad">Ballad</option>
+                  </select>
+                </div>
+              </div>
+
+              <!-- Era -->
+              <div class="field-group">
+                <span class="section-label">Era</span>
+                <div class="chip-group" id="eraContainer"></div>
+              </div>
+
+              <!-- Production -->
+              <div class="field-group">
+                <span class="section-label">Production</span>
+                <div class="chip-group" id="productionContainer"></div>
+              </div>
+
+              <!-- Exclude -->
+              <div class="field-group">
+                <label class="field-label" for="excludeInput">Exclude / Negative Style</label>
+                <input
+                  type="text"
+                  id="excludeInput"
+                  placeholder="Contoh: no autotune, no female vocal"
+                  autocomplete="off"
+                >
+              </div>
+            </div>
+          </details>
+        </div>
+      </section>
+
+      <!-- KOLOM KANAN: HASIL PROMPT + PREVIEW -->
+      <aside class="right-column" aria-label="Hasil Prompt dan Preview">
+        <div class="panel" style="display:flex; flex-direction:column; gap:14px;">
+          <div class="section-header">
+            <span class="section-label" style="font-size:15px;">✨ Final Prompt</span>
+            <span class="badge" id="modeBadge">Custom</span>
+          </div>
+
+          <!-- Live Preview Card -->
+          <div class="preview-card" id="previewCard">
+            <div class="preview-top">
+              <div>
+                <p class="preview-title" id="previewTitle">Untitled Track</p>
+                <p class="preview-meta" id="previewMeta">Isi form di sebelah kiri untuk melihat preview lagu</p>
+              </div>
+              <span class="badge hidden" id="previewInstBadge">Instrumental</span>
+            </div>
+            <div class="preview-tags" id="previewTags"></div>
+          </div>
+
+          <!-- Readonly Final Prompt -->
+          <div class="field-group">
+            <textarea
+              id="promptOutput"
+              class="prompt-output"
+              readonly
+              placeholder="Prompt final bahasa Inggris untuk Google Flow Music akan muncul secara otomatis di sini..."
+            ></textarea>
+            <div class="prompt-stats">
+              <span>Update otomatis realtime</span>
+              <span>Jumlah karakter: <span class="char-count" id="charCount">0</span></span>
+            </div>
+          </div>
+
+          <!-- Copy Actions -->
+          <button type="button" id="copyPromptBtn" class="btn btn-primary">
+            📋 Copy Prompt untuk Flow Music
+          </button>
+
+          <div class="btn-row">
+            <button type="button" id="copyLyricsBtn" class="btn">📝 Copy Lyrics Saja</button>
+            <button type="button" id="copyStyleBtn" class="btn">🎛️ Copy Style Saja</button>
+          </div>
+
+          <a
+            href="https://flowmusic.app"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="btn btn-flow"
+          >
+            🚀 Buka Google Flow Music ↗
+          </a>
+        </div>
+
+        <!-- History Panel -->
+        <div class="panel" style="display:flex; flex-direction:column; gap:12px;">
+          <div class="section-header">
+            <span class="section-label">🕘 History Copy (<span id="historyCount">0</span>/10)</span>
+            <button type="button" id="clearHistoryBtn" class="mini-btn hidden">Hapus Semua</button>
+          </div>
+          <div class="history-list" id="historyList"></div>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const STORAGE_KEY = "flow_music_prompt_history_v1";
+      const MAX_HISTORY = 10;
+
+      const DATA = {
+        structureTags: [
+          "[Intro]",
+          "[Verse]",
+          "[Pre-Chorus]",
+          "[Chorus]",
+          "[Bridge]",
+          "[Outro]",
+          "[Drop]",
+          "[Guitar Solo]"
+        ],
+        styleTree: [
+          {
+            category: "Rock",
+            items: ["Hard Rock", "Rock Ballad", "Soft Rock", "Punk Rock", "Blues Rock", "Metal", "Nu Metal", "Pop Punk", "Emo", "Grunge", "Alternative Rock"]
+          },
+          {
+            category: "Pop",
+            items: ["Pop", "K-Pop", "J-Pop", "City Pop", "Synth Pop", "Indie Pop"]
+          },
+          {
+            category: "Electronic",
+            items: ["Electronic", "EDM", "Phonk", "Brazilian Phonk", "Gabba", "Drum and Bass", "Neurofunk", "Dubstep", "House", "Lo-Fi"]
+          },
+          {
+            category: "Indonesia",
+            items: ["Dangdut", "Koplo", "Campursari", "Pop Indonesia", "Rock Indonesia 90an"]
+          },
+          {
+            category: "Lainnya",
+            items: ["Reggae", "Roots Reggae", "Ska", "Funk", "Disco Funk", "Jazz", "Swing Jazz", "Smooth Jazz", "Bossa Nova", "Blues", "R&B", "Hip Hop", "Trap", "Acoustic", "Orchestral", "Cinematic"]
+          }
+        ],
+        vocals: ["Male", "Female", "Duet", "Choir", "Rap", "Scream", "Growl", "Soft", "Powerful", "Raspy", "Energetic", "No Vocal"],
+        languages: ["Indonesia", "English", "Japanese", "Korean", "Mixed"],
+        moods: ["Energetic", "Sad", "Happy", "Dark", "Aggressive", "Romantic", "Nostalgic", "Epic", "Chill"],
+        instruments: [
+          "Electric Guitar",
+          "Distorted Guitar",
+          "Acoustic Guitar",
+          "Bass",
+          "Drums",
+          "Double Pedal",
+          "Piano",
+          "Synth",
+          "Violin",
+          "Saxophone",
+          "Kendang",
+          "Gamelan"
+        ],
+        keys: ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"],
+        eras: ["70s", "80s", "90s", "2000s", "Modern"],
+        productions: ["Raw Live", "Studio Clean", "Lo-Fi", "Heavy Compression", "Wide Stereo"],
+        presets: [
+          {
+            name: "Hard Rock Indonesia",
+            state: {
+              styles: "Hard Rock, Rock Indonesia 90an",
+              vocals: ["Male", "Powerful", "Raspy"],
+              language: "Indonesia",
+              moods: ["Energetic", "Epic"],
+              instruments: ["Distorted Guitar", "Electric Guitar", "Bass", "Drums"],
+              bpmActive: true,
+              bpm: 140,
+              era: "90s",
+              production: "Raw Live",
+              structure: "Full Band",
+              exclude: "no autotune, no synth pop",
+              instrumental: false
+            }
+          },
+          {
+            name: "Rock Ballad",
+            state: {
+              styles: "Rock Ballad, Soft Rock",
+              vocals: ["Male", "Soft", "Powerful"],
+              language: "Indonesia",
+              moods: ["Sad", "Nostalgic", "Romantic"],
+              instruments: ["Electric Guitar", "Piano", "Bass", "Drums"],
+              bpmActive: true,
+              bpm: 75,
+              era: "90s",
+              production: "Studio Clean",
+              structure: "Ballad",
+              exclude: "no scream, no double pedal",
+              instrumental: false
+            }
+          },
+          {
+            name: "Pop Punk",
+            state: {
+              styles: "Pop Punk",
+              vocals: ["Male", "Energetic"],
+              language: "English",
+              moods: ["Energetic", "Happy", "Nostalgic"],
+              instruments: ["Distorted Guitar", "Bass", "Drums"],
+              bpmActive: true,
+              bpm: 170,
+              era: "2000s",
+              production: "Studio Clean",
+              structure: "Verse-Chorus",
+              exclude: "no autotune, no slow tempo",
+              instrumental: false
+            }
+          },
+          {
+            name: "Punk Rock",
+            state: {
+              styles: "Punk Rock",
+              vocals: ["Male", "Scream", "Raspy"],
+              language: "Indonesia",
+              moods: ["Aggressive", "Energetic"],
+              instruments: ["Distorted Guitar", "Bass", "Drums"],
+              bpmActive: true,
+              bpm: 190,
+              era: "90s",
+              production: "Raw Live",
+              structure: "Verse-Chorus",
+              exclude: "no piano, no synth",
+              instrumental: false
+            }
+          },
+          {
+            name: "Reggae",
+            state: {
+              styles: "Reggae, Roots Reggae",
+              vocals: ["Male", "Soft"],
+              language: "Indonesia",
+              moods: ["Chill", "Happy"],
+              instruments: ["Acoustic Guitar", "Bass", "Drums", "Piano"],
+              bpmActive: true,
+              bpm: 75,
+              era: "70s",
+              production: "Raw Live",
+              structure: "Verse-Chorus",
+              exclude: "no distorted guitar, no EDM drop",
+              instrumental: false
+            }
+          },
+          {
+            name: "Ska Reggae",
+            state: {
+              styles: "Ska, Reggae",
+              vocals: ["Male", "Energetic"],
+              language: "Indonesia",
+              moods: ["Happy", "Energetic"],
+              instruments: ["Electric Guitar", "Bass", "Drums", "Saxophone"],
+              bpmActive: true,
+              bpm: 150,
+              era: "90s",
+              production: "Studio Clean",
+              structure: "Full Band",
+              exclude: "no slow ballad",
+              instrumental: false
+            }
+          },
+          {
+            name: "Funk",
+            state: {
+              styles: "Funk, Disco Funk",
+              vocals: ["Male", "Powerful"],
+              language: "English",
+              moods: ["Energetic", "Happy"],
+              instruments: ["Electric Guitar", "Bass", "Drums", "Saxophone", "Synth"],
+              bpmActive: true,
+              bpm: 110,
+              era: "70s",
+              production: "Raw Live",
+              structure: "Full Band",
+              exclude: "no distorted metal guitar",
+              instrumental: false
+            }
+          },
+          {
+            name: "Dangdut Klasik",
+            state: {
+              styles: "Dangdut",
+              vocals: ["Female", "Powerful"],
+              language: "Indonesia",
+              moods: ["Romantic", "Sad"],
+              instruments: ["Kendang", "Electric Guitar", "Bass", "Violin", "Piano"],
+              bpmActive: true,
+              bpm: 100,
+              era: "90s",
+              production: "Studio Clean",
+              structure: "Verse-Chorus",
+              exclude: "no EDM, no rap",
+              instrumental: false
+            }
+          },
+          {
+            name: "Koplo Modern",
+            state: {
+              styles: "Koplo, Dangdut, Electronic",
+              vocals: ["Female", "Energetic"],
+              language: "Indonesia",
+              moods: ["Energetic", "Happy"],
+              instruments: ["Kendang", "Synth", "Bass", "Drums"],
+              bpmActive: true,
+              bpm: 145,
+              era: "Modern",
+              production: "Heavy Compression",
+              structure: "DJ Drop",
+              exclude: "no acoustic ballad",
+              instrumental: false
+            }
+          },
+          {
+            name: "Jazz",
+            state: {
+              styles: "Jazz, Swing Jazz",
+              vocals: ["Female", "Soft"],
+              language: "English",
+              moods: ["Chill", "Romantic"],
+              instruments: ["Piano", "Bass", "Drums", "Saxophone"],
+              bpmActive: true,
+              bpm: 120,
+              era: "70s",
+              production: "Raw Live",
+              structure: "Full Band",
+              exclude: "no distorted guitar, no autotune",
+              instrumental: false
+            }
+          },
+          {
+            name: "Smooth Jazz / Bossa",
+            state: {
+              styles: "Smooth Jazz, Bossa Nova",
+              vocals: ["Female", "Soft"],
+              language: "English",
+              moods: ["Chill", "Romantic"],
+              instruments: ["Acoustic Guitar", "Piano", "Bass", "Saxophone"],
+              bpmActive: true,
+              bpm: 85,
+              era: "Modern",
+              production: "Studio Clean",
+              structure: "Ballad",
+              exclude: "no heavy drums",
+              instrumental: false
+            }
+          },
+          {
+            name: "Blues",
+            state: {
+              styles: "Blues, Blues Rock",
+              vocals: ["Male", "Raspy", "Powerful"],
+              language: "English",
+              moods: ["Sad", "Dark", "Nostalgic"],
+              instruments: ["Electric Guitar", "Bass", "Drums", "Piano"],
+              bpmActive: true,
+              bpm: 90,
+              era: "70s",
+              production: "Raw Live",
+              structure: "Full Band",
+              exclude: "no synth pop, no autotune",
+              instrumental: false
+            }
+          },
+          {
+            name: "Pop Indonesia",
+            state: {
+              styles: "Pop Indonesia, Pop",
+              vocals: ["Female", "Soft"],
+              language: "Indonesia",
+              moods: ["Romantic", "Sad"],
+              instruments: ["Piano", "Acoustic Guitar", "Bass", "Drums"],
+              bpmActive: true,
+              bpm: 95,
+              era: "Modern",
+              production: "Studio Clean",
+              structure: "Verse-Chorus",
+              exclude: "no scream, no metal",
+              instrumental: false
+            }
+          },
+          {
+            name: "K-Pop",
+            state: {
+              styles: "K-Pop, Synth Pop",
+              vocals: ["Female", "Energetic"],
+              language: "Korean",
+              moods: ["Happy", "Energetic"],
+              instruments: ["Synth", "Bass", "Drums", "Piano"],
+              bpmActive: true,
+              bpm: 125,
+              era: "Modern",
+              production: "Studio Clean",
+              structure: "Verse-Chorus",
+              exclude: "no raw live, no distorted guitar",
+              instrumental: false
+            }
+          },
+          {
+            name: "City Pop",
+            state: {
+              styles: "City Pop, Funk",
+              vocals: ["Female", "Soft"],
+              language: "Japanese",
+              moods: ["Nostalgic", "Chill", "Happy"],
+              instruments: ["Electric Guitar", "Bass", "Drums", "Piano", "Synth"],
+              bpmActive: true,
+              bpm: 110,
+              era: "80s",
+              production: "Studio Clean",
+              structure: "Verse-Chorus",
+              exclude: "no metal, no rap",
+              instrumental: false
+            }
+          },
+          {
+            name: "Phonk Brazil",
+            state: {
+              styles: "Brazilian Phonk, Phonk",
+              vocals: ["No Vocal"],
+              language: "English",
+              moods: ["Dark", "Aggressive", "Energetic"],
+              instruments: ["Synth", "Bass", "Drums"],
+              bpmActive: true,
+              bpm: 140,
+              era: "Modern",
+              production: "Heavy Compression",
+              structure: "DJ Drop",
+              exclude: "no acoustic guitar, no piano ballad",
+              instrumental: true
+            }
+          },
+          {
+            name: "EDM Festival",
+            state: {
+              styles: "EDM, House",
+              vocals: ["Female", "Powerful"],
+              language: "English",
+              moods: ["Epic", "Energetic"],
+              instruments: ["Synth", "Bass", "Drums"],
+              bpmActive: true,
+              bpm: 128,
+              era: "Modern",
+              production: "Heavy Compression",
+              structure: "DJ Drop",
+              exclude: "no acoustic, no live drums",
+              instrumental: false
+            }
+          },
+          {
+            name: "Lo-Fi Chill",
+            state: {
+              styles: "Lo-Fi, Jazz",
+              vocals: ["No Vocal"],
+              language: "English",
+              moods: ["Chill", "Nostalgic", "Sad"],
+              instruments: ["Piano", "Acoustic Guitar", "Bass", "Drums"],
+              bpmActive: true,
+              bpm: 75,
+              era: "Modern",
+              production: "Lo-Fi",
+              structure: "Ballad",
+              exclude: "no loud drums, no scream",
+              instrumental: true
+            }
+          },
+          {
+            name: "Metal",
+            state: {
+              styles: "Metal, Nu Metal",
+              vocals: ["Male", "Scream", "Growl"],
+              language: "English",
+              moods: ["Aggressive", "Dark"],
+              instruments: ["Distorted Guitar", "Bass", "Drums", "Double Pedal"],
+              bpmActive: true,
+              bpm: 160,
+              era: "2000s",
+              production: "Heavy Compression",
+              structure: "Full Band",
+              exclude: "no pop synth, no soft vocal",
+              instrumental: false
+            }
+          },
+          {
+            name: "Acoustic Folk",
+            state: {
+              styles: "Acoustic, Indie Pop",
+              vocals: ["Male", "Soft"],
+              language: "Indonesia",
+              moods: ["Chill", "Romantic", "Nostalgic"],
+              instruments: ["Acoustic Guitar", "Piano", "Violin"],
+              bpmActive: true,
+              bpm: 85,
+              era: "Modern",
+              production: "Raw Live",
+              structure: "Ballad",
+              exclude: "no drums, no synth, no distorted guitar",
+              instrumental: false
+            }
+          }
+        ]
+      };
+
+      const ALL_KNOWN_STYLES = DATA.styleTree.flatMap((g) => g.items);
+
+      function createDefaultState() {
+        return {
+          mode: "custom",
+          simpleIdea: "",
+          title: "",
+          lyrics: "",
+          instrumental: false,
+          styles: "",
+          vocals: [],
+          language: "",
+          moods: [],
+          instruments: [],
+          bpmActive: false,
+          bpm: 120,
+          keyNote: "",
+          keyMode: "",
+          era: "",
+          production: "",
+          structure: "",
+          exclude: ""
+        };
+      }
+
+      let state = createDefaultState();
+      let history = [];
+      const copyTimers = new WeakMap();
+
+      // DOM refs
+      const els = {
+        modeSimpleBtn: document.getElementById("modeSimpleBtn"),
+        modeCustomBtn: document.getElementById("modeCustomBtn"),
+        modeHint: document.getElementById("modeHint"),
+        modeBadge: document.getElementById("modeBadge"),
+        simpleModePanel: document.getElementById("simpleModePanel"),
+        customModePanel: document.getElementById("customModePanel"),
+        simpleIdea: document.getElementById("simpleIdea"),
+        resetBtn: document.getElementById("resetBtn"),
+        presetContainer: document.getElementById("presetContainer"),
+        songTitle: document.getElementById("songTitle"),
+        instrumentalToggle: document.getElementById("instrumentalToggle"),
+        lyricsInput: document.getElementById("lyricsInput"),
+        structureInsertContainer: document.getElementById("structureInsertContainer"),
+        stylesInput: document.getElementById("stylesInput"),
+        clearStylesBtn: document.getElementById("clearStylesBtn"),
+        styleTreeContainer: document.getElementById("styleTreeContainer"),
+        vocalContainer: document.getElementById("vocalContainer"),
+        languageContainer: document.getElementById("languageContainer"),
+        moodContainer: document.getElementById("moodContainer"),
+        instrumentContainer: document.getElementById("instrumentContainer"),
+        advancedDetails: document.getElementById("advancedDetails"),
+        bpmSlider: document.getElementById("bpmSlider"),
+        bpmDisplay: document.getElementById("bpmDisplay"),
+        clearBpmBtn: document.getElementById("clearBpmBtn"),
+        keyNoteSelect: document.getElementById("keyNoteSelect"),
+        keyModeSelect: document.getElementById("keyModeSelect"),
+        structureSelect: document.getElementById("structureSelect"),
+        eraContainer: document.getElementById("eraContainer"),
+        productionContainer: document.getElementById("productionContainer"),
+        excludeInput: document.getElementById("excludeInput"),
+        previewTitle: document.getElementById("previewTitle"),
+        previewMeta: document.getElementById("previewMeta"),
+        previewInstBadge: document.getElementById("previewInstBadge"),
+        previewTags: document.getElementById("previewTags"),
+        promptOutput: document.getElementById("promptOutput"),
+        charCount: document.getElementById("charCount"),
+        copyPromptBtn: document.getElementById("copyPromptBtn"),
+        copyLyricsBtn: document.getElementById("copyLyricsBtn"),
+        copyStyleBtn: document.getElementById("copyStyleBtn"),
+        historyCount: document.getElementById("historyCount"),
+        historyList: document.getElementById("historyList"),
+        clearHistoryBtn: document.getElementById("clearHistoryBtn")
+      };
+
+      // Helpers
+      function parseStyleList(str) {
+        if (!str) return [];
+        const seen = new Set();
+        const result = [];
+        str.split(",").forEach((part) => {
+          const trimmed = part.trim();
+          if (!trimmed) return;
+          const lower = trimmed.toLowerCase();
+          if (!seen.has(lower)) {
+            seen.add(lower);
+            result.push(trimmed);
+          }
+        });
+        return result;
+      }
+
+      function articleFor(phrase) {
+        if (!phrase) return "a";
+        const firstWord = phrase.trim().split(/[\s,/]+/)[0] || "";
+        const upper = firstWord.toUpperCase();
+        if (upper === "EDM" || upper === "R&B" || upper === "EMO" || upper === "RNB") {
+          return "an";
+        }
+        return /^[aeiou]/i.test(firstWord) ? "an" : "a";
+      }
+
+      function formatVocalsText() {
+        const filtered = state.vocals.filter((v) => v !== "No Vocal");
+        if (filtered.length === 0) return "";
+        return filtered.join(", ");
+      }
+
+      function isInstrumentalEffective() {
+        if (state.instrumental) return true;
+        return state.vocals.includes("No Vocal") && state.vocals.length === 1;
+      }
+
+      function buildPrompt() {
+        if (state.mode === "simple") {
+          const idea = state.simpleIdea.trim();
+          if (!idea) return "";
+          return /^create\s+/i.test(idea) ? idea : `Create a song based on this idea: ${idea}`;
+        }
+
+        const stylesList = parseStyleList(state.styles);
+        const moodsList = state.moods.filter(Boolean);
+        const instrumentsList = state.instruments.filter(Boolean);
+        const title = state.title.trim();
+        const era = state.era.trim();
+        const production = state.production.trim();
+        const structure = state.structure.trim();
+        const exclude = state.exclude.trim();
+        const lyrics = state.lyrics.trim();
+        const instrumental = isInstrumentalEffective();
+
+        const hasKeyNote = Boolean(state.keyNote);
+        const keyText = hasKeyNote
+          ? (state.keyMode ? `${state.keyNote} ${state.keyMode}` : state.keyNote)
+          : "";
+        const bpmText = state.bpmActive ? `${state.bpm} BPM` : "";
+
+        // Opening clause: "Create a [mood] [genre] song titled '[title]'"
+        const descriptorParts = [];
+        if (moodsList.length) descriptorParts.push(moodsList.join(", "));
+        if (stylesList.length) descriptorParts.push(stylesList.join(", "));
+        const descriptor = descriptorParts.join(" ");
+
+        const openingParts = [];
+        let lead = descriptor ? `Create ${articleFor(descriptor)} ${descriptor} song` : "Create a song";
+        if (title) {
+          lead += ` titled '${title}'`;
+        }
+        openingParts.push(lead);
+
+        if (era) openingParts.push(`${era} style`);
+
+        if (bpmText && keyText) {
+          openingParts.push(`${bpmText} in ${keyText}`);
+        } else if (bpmText) {
+          openingParts.push(bpmText);
+        } else if (keyText) {
+          openingParts.push(`in ${keyText}`);
+        }
+
+        if (instrumentsList.length) {
+          openingParts.push(`featuring ${instrumentsList.join(", ")}`);
+        }
+
+        if (instrumental) {
+          openingParts.push("fully instrumental, no vocals, no lyrics");
+        } else {
+          const vocalType = formatVocalsText();
+          const language = state.language.trim();
+          if (vocalType && language) {
+            openingParts.push(`${vocalType} vocal singing in ${language}`);
+          } else if (vocalType) {
+            openingParts.push(`${vocalType} vocal`);
+          } else if (language) {
+            openingParts.push(`vocals singing in ${language}`);
+          }
+        }
+
+        if (production) {
+          openingParts.push(`${production} production`);
+        }
+
+        const hasMeaningfulContent = Boolean(
+          title ||
+          descriptor ||
+          era ||
+          bpmText ||
+          keyText ||
+          instrumentsList.length ||
+          instrumental ||
+          formatVocalsText() ||
+          state.language.trim() ||
+          production ||
+          structure ||
+          exclude ||
+          (!instrumental && lyrics)
+        );
+
+        if (!hasMeaningfulContent) return "";
+
+        const sentences = [];
+        sentences.push(openingParts.join(", ") + ".");
+
+        if (structure) {
+          sentences.push(`Structure: ${structure}.`);
+        }
+        if (exclude) {
+          sentences.push(`Avoid: ${exclude}.`);
+        }
+        if (!instrumental && lyrics) {
+          sentences.push(`Lyrics: ${lyrics}`);
+        }
+
+        return sentences.join(" ");
+      }
+
+      // Render builders
+      function renderPresets() {
+        els.presetContainer.textContent = "";
+        DATA.presets.forEach((preset) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "preset-btn";
+          btn.textContent = preset.name;
+          btn.addEventListener("click", () => applyPreset(preset.state));
+          els.presetContainer.appendChild(btn);
+        });
+      }
+
+      function renderStructureButtons() {
+        els.structureInsertContainer.textContent = "";
+        DATA.structureTags.forEach((tag) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "chip struct-chip";
+          btn.textContent = tag;
+          btn.addEventListener("click", () => insertStructureTag(tag));
+          els.structureInsertContainer.appendChild(btn);
+        });
+      }
+
+      function renderStyleTree() {
+        els.styleTreeContainer.textContent = "";
+        DATA.styleTree.forEach((branch) => {
+          const details = document.createElement("details");
+          details.className = "tree-branch";
+          details.open = true;
+          details.dataset.category = branch.category;
+
+          const summary = document.createElement("summary");
+          const left = document.createElement("span");
+          left.className = "tree-summary-left";
+          const caret = document.createElement("span");
+          caret.className = "tree-caret";
+          caret.textContent = "▶";
+          const name = document.createElement("span");
+          name.textContent = branch.category;
+          left.appendChild(caret);
+          left.appendChild(name);
+
+          const count = document.createElement("span");
+          count.className = "tree-count";
+          count.dataset.countFor = branch.category;
+          count.textContent = "0";
+
+          summary.appendChild(left);
+          summary.appendChild(count);
+
+          const children = document.createElement("div");
+          children.className = "tree-children";
+          const group = document.createElement("div");
+          group.className = "chip-group";
+
+          branch.items.forEach((styleName) => {
+            const chip = document.createElement("button");
+            chip.type = "button";
+            chip.className = "chip";
+            chip.textContent = styleName;
+            chip.dataset.styleChip = styleName;
+            chip.addEventListener("click", () => toggleStyle(styleName));
+            group.appendChild(chip);
+          });
+
+          children.appendChild(group);
+          details.appendChild(summary);
+          details.appendChild(children);
+          els.styleTreeContainer.appendChild(details);
+        });
+      }
+
+      function renderChipGroup(container, items, datasetKey, onClick) {
+        container.textContent = "";
+        items.forEach((item) => {
+          const chip = document.createElement("button");
+          chip.type = "button";
+          chip.className = "chip";
+          chip.textContent = item;
+          chip.dataset[datasetKey] = item;
+          chip.addEventListener("click", () => onClick(item));
+          container.appendChild(chip);
+        });
+      }
+
+      function renderKeyOptions() {
+        DATA.keys.forEach((note) => {
+          const opt = document.createElement("option");
+          opt.value = note;
+          opt.textContent = note;
+          els.keyNoteSelect.appendChild(opt);
+        });
+      }
+
+      // Actions
+      function toggleStyle(styleName) {
+        const list = parseStyleList(state.styles);
+        const targetLower = styleName.toLowerCase();
+        const idx = list.findIndex((s) => s.toLowerCase() === targetLower);
+        if (idx >= 0) {
+          list.splice(idx, 1);
+        } else {
+          list.push(styleName);
+        }
+        state.styles = list.join(", ");
+        els.stylesInput.value = state.styles;
+        updateUI();
+      }
+
+      function toggleVocal(vocal) {
+        if (vocal === "No Vocal") {
+          if (state.vocals.includes("No Vocal")) {
+            state.vocals = [];
+          } else {
+            state.vocals = ["No Vocal"];
+          }
+        } else {
+          state.vocals = state.vocals.filter((v) => v !== "No Vocal");
+          const idx = state.vocals.indexOf(vocal);
+          if (idx >= 0) {
+            state.vocals.splice(idx, 1);
+          } else {
+            state.vocals.push(vocal);
+          }
+          if (state.instrumental) {
+            state.instrumental = false;
+          }
+        }
+        updateUI();
+      }
+
+      function toggleSingle(field, value) {
+        state[field] = state[field] === value ? "" : value;
+        updateUI();
+      }
+
+      function toggleMulti(field, value) {
+        const idx = state[field].indexOf(value);
+        if (idx >= 0) {
+          state[field].splice(idx, 1);
+        } else {
+          state[field].push(value);
+        }
+        updateUI();
+      }
+
+      function insertStructureTag(tag) {
+        if (state.instrumental) return;
+        const textarea = els.lyricsInput;
+        const start = textarea.selectionStart ?? textarea.value.length;
+        const end = textarea.selectionEnd ?? textarea.value.length;
+        const before = textarea.value.slice(0, start);
+        const after = textarea.value.slice(end);
+
+        let prefix = "";
+        if (before.length > 0) {
+          if (before.endsWith("\n\n")) {
+            prefix = "";
+          } else if (before.endsWith("\n")) {
+            prefix = "\n";
+          } else {
+            prefix = "\n\n";
+          }
+        }
+
+        const suffix = after.startsWith("\n") ? "" : "\n";
+        const insertion = `${prefix}${tag}${suffix}`;
+        textarea.value = before + insertion + after;
+        const newPos = before.length + insertion.length;
+        textarea.focus();
+        textarea.setSelectionRange(newPos, newPos);
+        state.lyrics = textarea.value;
+        updateUI();
+      }
+
+      function applyPreset(presetState) {
+        state = {
+          ...state,
+          mode: "custom",
+          styles: presetState.styles || "",
+          vocals: Array.isArray(presetState.vocals) ? [...presetState.vocals] : [],
+          language: presetState.language || "",
+          moods: Array.isArray(presetState.moods) ? [...presetState.moods] : [],
+          instruments: Array.isArray(presetState.instruments) ? [...presetState.instruments] : [],
+          bpmActive: Boolean(presetState.bpmActive),
+          bpm: Number(presetState.bpm) || 120,
+          era: presetState.era || "",
+          production: presetState.production || "",
+          structure: presetState.structure || "",
+          exclude: presetState.exclude || "",
+          instrumental: Boolean(presetState.instrumental)
+        };
+        syncInputsFromState();
+        updateUI();
+      }
+
+      function resetAll() {
+        const keepMode = state.mode;
+        state = createDefaultState();
+        state.mode = keepMode;
+        syncInputsFromState();
+        updateUI();
+      }
+
+      function syncInputsFromState() {
+        els.simpleIdea.value = state.simpleIdea;
+        els.songTitle.value = state.title;
+        els.lyricsInput.value = state.lyrics;
+        els.instrumentalToggle.checked = state.instrumental;
+        els.stylesInput.value = state.styles;
+        els.bpmSlider.value = String(state.bpm || 120);
+        els.keyNoteSelect.value = state.keyNote;
+        els.keyModeSelect.value = state.keyMode;
+        els.structureSelect.value = state.structure;
+        els.excludeInput.value = state.exclude;
+      }
+
+      // UI Sync
+      function updateUI() {
+        const isSimple = state.mode === "simple";
+        els.modeSimpleBtn.classList.toggle("active", isSimple);
+        els.modeCustomBtn.classList.toggle("active", !isSimple);
+        els.modeSimpleBtn.setAttribute("aria-selected", String(isSimple));
+        els.modeCustomBtn.setAttribute("aria-selected", String(!isSimple));
+        els.simpleModePanel.classList.toggle("hidden", !isSimple);
+        els.customModePanel.classList.toggle("hidden", isSimple);
+        els.modeHint.textContent = isSimple
+          ? "Tulis 1 ide lagu singkat, prompt langsung siap dipakai"
+          : "Atur detail lagu, lirik, style, & opsi lanjutan";
+        els.modeBadge.textContent = isSimple ? "Simple" : "Custom";
+
+        // Instrumental state
+        const instOn = state.instrumental;
+        els.instrumentalToggle.checked = instOn;
+        els.lyricsInput.disabled = instOn;
+        els.structureInsertContainer.querySelectorAll("button").forEach((btn) => {
+          btn.disabled = instOn;
+        });
+
+        // Style tree chip highlights + category counters
+        const selectedStyleLowers = new Set(parseStyleList(state.styles).map((s) => s.toLowerCase()));
+        els.styleTreeContainer.querySelectorAll("[data-style-chip]").forEach((chip) => {
+          const isSelected = selectedStyleLowers.has(chip.dataset.styleChip.toLowerCase());
+          chip.classList.toggle("selected", isSelected);
+          chip.setAttribute("aria-pressed", String(isSelected));
+        });
+        DATA.styleTree.forEach((branch) => {
+          const countEl = els.styleTreeContainer.querySelector(`[data-count-for="${branch.category}"]`);
+          if (!countEl) return;
+          const cnt = branch.items.filter((i) => selectedStyleLowers.has(i.toLowerCase())).length;
+          countEl.textContent = String(cnt);
+          countEl.classList.toggle("has-selected", cnt > 0);
+        });
+
+        // Vocal chips
+        els.vocalContainer.querySelectorAll("[data-vocal]").forEach((chip) => {
+          const active = state.vocals.includes(chip.dataset.vocal);
+          chip.classList.toggle("selected", active);
+          chip.setAttribute("aria-pressed", String(active));
+        });
+
+        // Language chips
+        els.languageContainer.querySelectorAll("[data-language]").forEach((chip) => {
+          const active = state.language === chip.dataset.language;
+          chip.classList.toggle("selected", active);
+          chip.setAttribute("aria-pressed", String(active));
+        });
+
+        // Mood chips
+        els.moodContainer.querySelectorAll("[data-mood]").forEach((chip) => {
+          const active = state.moods.includes(chip.dataset.mood);
+          chip.classList.toggle("selected", active);
+          chip.setAttribute("aria-pressed", String(active));
+        });
+
+        // Instrument chips
+        els.instrumentContainer.querySelectorAll("[data-instrument]").forEach((chip) => {
+          const active = state.instruments.includes(chip.dataset.instrument);
+          chip.classList.toggle("selected", active);
+          chip.setAttribute("aria-pressed", String(active));
+        });
+
+        // Era & Production chips
+        els.eraContainer.querySelectorAll("[data-era]").forEach((chip) => {
+          const active = state.era === chip.dataset.era;
+          chip.classList.toggle("selected", active);
+          chip.setAttribute("aria-pressed", String(active));
+        });
+        els.productionContainer.querySelectorAll("[data-production]").forEach((chip) => {
+          const active = state.production === chip.dataset.production;
+          chip.classList.toggle("selected", active);
+          chip.setAttribute("aria-pressed", String(active));
+        });
+
+        // BPM display
+        if (state.bpmActive) {
+          els.bpmDisplay.textContent = `${state.bpm} BPM`;
+          els.clearBpmBtn.classList.remove("hidden");
+        } else {
+          els.bpmDisplay.textContent = "Tidak diatur";
+          els.clearBpmBtn.classList.add("hidden");
+        }
+
+        // Build prompt
+        const prompt = buildPrompt();
+        els.promptOutput.value = prompt;
+        els.charCount.textContent = String(prompt.length);
+
+        // Preview card
+        updatePreview(prompt);
+      }
+
+      function updatePreview(prompt) {
+        const isSimple = state.mode === "simple";
+        els.previewTags.textContent = "";
+
+        if (isSimple) {
+          const idea = state.simpleIdea.trim();
+          els.previewTitle.textContent = idea ? "Simple Idea Prompt" : "Untitled Track";
+          els.previewMeta.textContent = idea || "Tulis ide lagu di kolom kiri";
+          els.previewInstBadge.classList.add("hidden");
+          return;
+        }
+
+        const title = state.title.trim();
+        els.previewTitle.textContent = title || "Untitled Track";
+
+        const metaParts = [];
+        if (state.era) metaParts.push(state.era);
+        if (state.bpmActive) metaParts.push(`${state.bpm} BPM`);
+        if (state.keyNote) metaParts.push(state.keyMode ? `${state.keyNote} ${state.keyMode}` : state.keyNote);
+        if (state.production) metaParts.push(state.production);
+        if (state.structure) metaParts.push(state.structure);
+        els.previewMeta.textContent = metaParts.length
+          ? metaParts.join(" • ")
+          : (prompt ? "Pengaturan dasar aktif" : "Isi form di sebelah kiri untuk melihat preview lagu");
+
+        const instEff = isInstrumentalEffective();
+        els.previewInstBadge.classList.toggle("hidden", !instEff);
+        if (instEff) {
+          els.previewInstBadge.classList.add("highlight");
+        }
+
+        const tags = [];
+        parseStyleList(state.styles).forEach((s) => tags.push({ text: s, highlight: true }));
+        state.moods.forEach((m) => tags.push({ text: m, highlight: false }));
+        if (!instEff) {
+          formatVocalsText().split(",").map((v) => v.trim()).filter(Boolean).forEach((v) => {
+            tags.push({ text: v, highlight: false });
+          });
+          if (state.language) tags.push({ text: state.language, highlight: false });
+        }
+
+        tags.slice(0, 12).forEach((t) => {
+          const span = document.createElement("span");
+          span.className = "badge" + (t.highlight ? " highlight" : "");
+          span.textContent = t.text;
+          els.previewTags.appendChild(span);
+        });
+      }
+
+      // Clipboard helper with fallback for file:// protocol
+      async function copyText(text) {
+        if (!text) return false;
+        try {
+          if (navigator.clipboard && window.isSecureContext) {
+            await navigator.clipboard.writeText(text);
+            return true;
+          }
+        } catch (_err) {
+          // fallback below
+        }
+        try {
+          const temp = document.createElement("textarea");
+          temp.value = text;
+          temp.setAttribute("readonly", "");
+          temp.style.position = "fixed";
+          temp.style.top = "-9999px";
+          temp.style.left = "-9999px";
+          document.body.appendChild(temp);
+          temp.select();
+          const ok = document.execCommand("copy");
+          document.body.removeChild(temp);
+          return ok;
+        } catch (_err2) {
+          return false;
+        }
+      }
+
+      function flashButton(btn, tempText, originalText, extraClass) {
+        if (copyTimers.has(btn)) {
+          clearTimeout(copyTimers.get(btn));
+        }
+        btn.textContent = tempText;
+        if (extraClass) btn.classList.add(extraClass);
+        const id = setTimeout(() => {
+          btn.textContent = originalText;
+          if (extraClass) btn.classList.remove(extraClass);
+          copyTimers.delete(btn);
+        }, 1800);
+        copyTimers.set(btn, id);
+      }
+
+      // History management (localStorage)
+      function loadHistory() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return [];
+          const parsed = JSON.parse(raw);
+          return Array.isArray(parsed) ? parsed.slice(0, MAX_HISTORY) : [];
+        } catch (_err) {
+          return [];
+        }
+      }
+
+      function saveHistory() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(history));
+        } catch (_err) {
+          // ignore storage quota errors
+        }
+      }
+
+      function addToHistory(prompt) {
+        if (!prompt) return;
+        const snapshot = {
+          ...state,
+          vocals: [...state.vocals],
+          moods: [...state.moods],
+          instruments: [...state.instruments]
+        };
+        const label = state.mode === "simple"
+          ? "Simple Idea"
+          : (state.title.trim() || parseStyleList(state.styles)[0] || "Untitled Track");
+        const entry = {
+          id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+          title: label,
+          mode: state.mode,
+          prompt,
+          timestamp: Date.now(),
+          state: snapshot
+        };
+        history = [entry, ...history.filter((item) => item.prompt !== prompt)].slice(0, MAX_HISTORY);
+        saveHistory();
+        renderHistory();
+      }
+
+      function formatTime(ts) {
+        try {
+          const d = new Date(ts);
+          return d.toLocaleString("id-ID", {
+            day: "2-digit",
+            month: "short",
+            hour: "2-digit",
+            minute: "2-digit"
+          });
+        } catch (_err) {
+          return "";
+        }
+      }
+
+      function renderHistory() {
+        els.historyCount.textContent = String(history.length);
+        els.clearHistoryBtn.classList.toggle("hidden", history.length === 0);
+        els.historyList.textContent = "";
+
+        if (history.length === 0) {
+          const empty = document.createElement("div");
+          empty.className = "history-empty";
+          empty.textContent = "Belum ada prompt yang di-copy. Klik \"Copy Prompt untuk Flow Music\" untuk menyimpan ke history.";
+          els.historyList.appendChild(empty);
+          return;
+        }
+
+        history.forEach((item) => {
+          const row = document.createElement("div");
+          row.className = "history-item";
+
+          const loadBtn = document.createElement("button");
+          loadBtn.type = "button";
+          loadBtn.className = "history-load";
+          loadBtn.title = "Klik untuk memuat ulang prompt ini ke form";
+
+          const titleRow = document.createElement("div");
+          titleRow.className = "history-title-row";
+
+          const titleEl = document.createElement("span");
+          titleEl.className = "history-title";
+          titleEl.textContent = item.title || "Untitled Track";
+
+          const modeEl = document.createElement("span");
+          modeEl.className = "badge";
+          modeEl.style.fontSize = "10px";
+          modeEl.style.padding = "1px 6px";
+          modeEl.textContent = item.mode === "simple" ? "Simple" : "Custom";
+
+          const timeEl = document.createElement("span");
+          timeEl.className = "history-time";
+          timeEl.textContent = formatTime(item.timestamp);
+
+          titleRow.appendChild(titleEl);
+          titleRow.appendChild(modeEl);
+          titleRow.appendChild(timeEl);
+
+          const snippet = document.createElement("div");
+          snippet.className = "history-snippet";
+          snippet.textContent = item.prompt;
+
+          loadBtn.appendChild(titleRow);
+          loadBtn.appendChild(snippet);
+          loadBtn.addEventListener("click", () => {
+            if (item.state) {
+              state = Object.assign(createDefaultState(), {
+                ...item.state,
+                vocals: Array.isArray(item.state.vocals) ? [...item.state.vocals] : [],
+                moods: Array.isArray(item.state.moods) ? [...item.state.moods] : [],
+                instruments: Array.isArray(item.state.instruments) ? [...item.state.instruments] : []
+              });
+            } else {
+              state = createDefaultState();
+              state.mode = "simple";
+              state.simpleIdea = item.prompt;
+            }
+            syncInputsFromState();
+            updateUI();
+            window.scrollTo({ top: 0, behavior: "smooth" });
+          });
+
+          const delBtn = document.createElement("button");
+          delBtn.type = "button";
+          delBtn.className = "history-del";
+          delBtn.setAttribute("aria-label", "Hapus history");
+          delBtn.title = "Hapus";
+          delBtn.textContent = "✕";
+          delBtn.addEventListener("click", () => {
+            history = history.filter((h) => h.id !== item.id);
+            saveHistory();
+            renderHistory();
+          });
+
+          row.appendChild(loadBtn);
+          row.appendChild(delBtn);
+          els.historyList.appendChild(row);
+        });
+      }
+
+      // Bind static events
+      function bindEvents() {
+        els.modeSimpleBtn.addEventListener("click", () => {
+          state.mode = "simple";
+          updateUI();
+        });
+        els.modeCustomBtn.addEventListener("click", () => {
+          state.mode = "custom";
+          updateUI();
+        });
+
+        els.simpleIdea.addEventListener("input", () => {
+          state.simpleIdea = els.simpleIdea.value;
+          updateUI();
+        });
+
+        els.songTitle.addEventListener("input", () => {
+          state.title = els.songTitle.value;
+          updateUI();
+        });
+
+        els.instrumentalToggle.addEventListener("change", () => {
+          state.instrumental = els.instrumentalToggle.checked;
+          if (state.instrumental) {
+            state.vocals = state.vocals.filter((v) => v === "No Vocal");
+          }
+          updateUI();
+        });
+
+        els.lyricsInput.addEventListener("input", () => {
+          state.lyrics = els.lyricsInput.value;
+          updateUI();
+        });
+
+        els.stylesInput.addEventListener("input", () => {
+          state.styles = els.stylesInput.value;
+          updateUI();
+        });
+
+        els.clearStylesBtn.addEventListener("click", () => {
+          state.styles = "";
+          els.stylesInput.value = "";
+          updateUI();
+        });
+
+        els.bpmSlider.addEventListener("input", () => {
+          state.bpm = Number(els.bpmSlider.value);
+          state.bpmActive = true;
+          updateUI();
+        });
+
+        els.clearBpmBtn.addEventListener("click", () => {
+          state.bpmActive = false;
+          updateUI();
+        });
+
+        els.keyNoteSelect.addEventListener("change", () => {
+          state.keyNote = els.keyNoteSelect.value;
+          updateUI();
+        });
+
+        els.keyModeSelect.addEventListener("change", () => {
+          state.keyMode = els.keyModeSelect.value;
+          updateUI();
+        });
+
+        els.structureSelect.addEventListener("change", () => {
+          state.structure = els.structureSelect.value;
+          updateUI();
+        });
+
+        els.excludeInput.addEventListener("input", () => {
+          state.exclude = els.excludeInput.value;
+          updateUI();
+        });
+
+        els.resetBtn.addEventListener("click", resetAll);
+
+        els.copyPromptBtn.addEventListener("click", async () => {
+          const text = els.promptOutput.value.trim();
+          if (!text) {
+            flashButton(els.copyPromptBtn, "Prompt masih kosong", "📋 Copy Prompt untuk Flow Music");
+            return;
+          }
+          const ok = await copyText(text);
+          if (ok) {
+            addToHistory(text);
+            flashButton(els.copyPromptBtn, "Copied!", "📋 Copy Prompt untuk Flow Music", "copied");
+          } else {
+            els.promptOutput.select();
+            flashButton(els.copyPromptBtn, "Tekan Ctrl+C untuk salin", "📋 Copy Prompt untuk Flow Music");
+          }
+        });
+
+        els.copyLyricsBtn.addEventListener("click", async () => {
+          const text = state.lyrics.trim();
+          if (!text) {
+            flashButton(els.copyLyricsBtn, "Lyrics kosong", "📝 Copy Lyrics Saja");
+            return;
+          }
+          const ok = await copyText(text);
+          flashButton(els.copyLyricsBtn, ok ? "Copied!" : "Gagal copy", "📝 Copy Lyrics Saja");
+        });
+
+        els.copyStyleBtn.addEventListener("click", async () => {
+          const text = parseStyleList(state.styles).join(", ");
+          if (!text) {
+            flashButton(els.copyStyleBtn, "Style kosong", "🎛️ Copy Style Saja");
+            return;
+          }
+          const ok = await copyText(text);
+          flashButton(els.copyStyleBtn, ok ? "Copied!" : "Gagal copy", "🎛️ Copy Style Saja");
+        });
+
+        els.clearHistoryBtn.addEventListener("click", () => {
+          history = [];
+          saveHistory();
+          renderHistory();
+        });
+      }
+
+      // Unused constant guard: verify known style lookup stays clean
+      void ALL_KNOWN_STYLES;
+
+      // Init
+      renderPresets();
+      renderStructureButtons();
+      renderStyleTree();
+      renderChipGroup(els.vocalContainer, DATA.vocals, "vocal", toggleVocal);
+      renderChipGroup(els.languageContainer, DATA.languages, "language", (v) => toggleSingle("language", v));
+      renderChipGroup(els.moodContainer, DATA.moods, "mood", (v) => toggleMulti("moods", v));
+      renderChipGroup(els.instrumentContainer, DATA.instruments, "instrument", (v) => toggleMulti("instruments", v));
+      renderKeyOptions();
+      renderChipGroup(els.eraContainer, DATA.eras, "era", (v) => toggleSingle("era", v));
+      renderChipGroup(els.productionContainer, DATA.productions, "production", (v) => toggleSingle("production", v));
+      history = loadHistory();
+      renderHistory();
+      bindEvents();
+      syncInputsFromState();
+      updateUI();
+    })();
+  </script>
+</body>
+</html>
